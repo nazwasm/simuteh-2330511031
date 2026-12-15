@@ -1,4 +1,4 @@
-# Praktikum SIMUTEH Computer Vision (P1 - P6)
+# Praktikum SIMUTEH Computer Vision (P1 - P12)
 **NAMA:** Nazwa Syafiya Mirzal | **NIM / SEED:** 2330511031 / 1031 | **KELAS:** 7A
 
 ## Cara Menjalankan
@@ -71,3 +71,20 @@ print('Jumlah bercak :', hasil['jumlah_bercak'])
 print('Persen bercak :', hasil['persen_bercak'], '%')
 print('Kelas mutu    :', hasil['kelas'])
 ```
+
+## Struktur Folder Portofolio
+*(Pertemuan 8 adalah UTS sehingga tidak terdapat folder praktikum P8.)*
+
+| Folder | Topik Praktikum | Tag Versi | Isi Folder |
+| :--- | :--- | :--- | :--- |
+| `P1-P4/` | Pengenalan Citra & Praproses Dasar | `v0.1-praproses` | Laporan, file Python/notebook, slide PPT evaluasi P1–P4 |
+| `P5-P6/` | Deteksi Tepi, Morfologi & Deteksi Bercak | `v0.2-tepi`, `v0.3-morfologi` | Notebook, laporan praproses & deteksi bercak, slide PPT |
+| `P7/` | Segmentasi Citra | `v0.4-segmentasi` | Notebook P7 (`.ipynb`) & `Kode_P07_2330511031.zip` |
+| `P9/` | Ekstraksi Fitur | `v0.5-fitur` | Notebook P9 (`.ipynb`) & `Kode_P09_2330511031.zip` |
+| `P10/` | Transformasi Geometri & Pencocokan | `v0.6-geometri` | Notebook P10 (`.ipynb`) & `Kode_P10_2330511031.zip` |
+| `P11/` | Klasifikasi KNN dan SVM | `v0.7-klasifikasi` | Notebook P11 (`.ipynb`) & `Kode_P11_2330511031.zip` |
+| `P12/` | CNN dan Transfer Learning | `v0.8-cnn` | Notebook P12 (`.ipynb`) & `Kode_P12_2330511031.zip` |
+
+## Catatan Kelengkapan
+- Seluruh notebook (P7, P9, P10, P11, P12) telah dijalankan ulang dari awal (*Runtime > Restart session and run all*) menggunakan `NIM = 2330511031` dan `SEED = 1031` tanpa galat, dengan seluruh bagian TUGAS dan Jawaban Analisis terisi.
+- Untuk P1–P6 yang tidak memiliki sel kompresi otomatis `Kode_Pxx_NIM.zip`, seluruh file kode, laporan, dan slide disertakan langsung di dalam masing-masing folder.
