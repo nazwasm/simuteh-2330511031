@@ -1,90 +1,104 @@
-# Praktikum SIMUTEH Computer Vision (P1 - P12)
-**NAMA:** Nazwa Syafiya Mirzal | **NIM / SEED:** 2330511031 / 1031 | **KELAS:** 7A
+# Portofolio Praktikum Computer Vision — SIMUTEH (2330511031)
 
-## Cara Menjalankan
-1. Clone repositori ini ke Google Drive atau eksekusi langsung via Google Colab.
-2. Hubungkan (mount) Google Drive di sel pertama setiap notebook.
-3. Jalankan notebook secara berurutan:
-   - Evaluasi P1-P4: `notebook/B1_lingkungan.ipynb` hingga `notebook/B5_praproses.ipynb`
-   - Pertemuan 5 (Deteksi Tepi): `notebook/P5_tepi.ipynb`
-   - Pertemuan 6 (Morfologi & Komponen Terhubung): `notebook/P6_morfologi.ipynb`
-4. Gunakan opsi **Runtime > Restart and run all** untuk memastikan hasil dapat direproduksi tanpa error.
+Repositori dan portofolio praktikum mata kuliah **Computer Vision** pada studi kasus **SIMUTEH (Sistem Pemeriksaan Mutu Daun Teh)** untuk kelompok tani teh rakyat Kabupaten Sukabumi.
 
----
+## Identitas Mahasiswa
+- **Nama:** Nazwa Syafiya Mirzal
+- **NIM:** 2330511031
+- **Kelas / Semester:** TI-7A / Semester 7
+- **SEED Dataset Sintetis:** `1031` (4 digit terakhir NIM)
+- **Dosen Pengampu:** Asriyanik, M.T.
+- **Program Studi:** Teknik Informatika, Fakultas Sains dan Teknologi, Universitas Muhammadiyah Sukabumi (UMMI)
+- **Tahun Akademik:** 2026/2027
+- **Tautan Repository GitHub:** https://github.com/nazwasm/simuteh-2330511031
 
-## Ringkasan Hasil (v0.1-praproses)
-- **Kanal Warna:** Kanal R (Merah) terbukti paling optimal memisahkan bercak dari daun sehat (KB tertinggi di berbagai kondisi).
-- **Perbaikan Cahaya:** Metode CLAHE pada kanal V (dari ruang warna HSV) dengan `clipLimit=2.0` dan `tileGridSize=8x8` berhasil mengangkat detail pada kondisi gelap dan bayangan tanpa menimbulkan *false color*.
-- **Penapisan Spasial:** Penapis Median dengan ukuran kernel 5x5 dipilih karena paling tangguh meredam derau *salt-and-pepper* (garam-merica) bawaan sensor sekaligus menjaga batas bercak kecil agar tidak ikut pudar.
-- **Parameter Praproses Final:**
-  - Lebar citra: 640px
-  - Koreksi Gamma: 1.0 (dinamis)
-  - CLAHE: clip 2.0, tile 8
-  - Penapis derau: Median, kernel 5
-  - Penajaman (Unsharp Mask): Dimatikan (0.0)
-
----
-
-## Ringkasan Hasil Pertemuan 5 — Deteksi Tepi (v0.2-tepi)
-- **Perbandingan Operator & Kanal (40 Citra Berbercak):**
-  Kanal **R** sesudah praproses menghasilkan rerata skor **F1** tertinggi dibandingkan kanal Gray pada seluruh operator:
-  - **Canny (`30/90, sigma=2.0`):** `F1 = 0.981` (`P = 0.975`, `R = 0.986`)
-  - **LoG (`sigma=3.0, frac=0.2`):** `F1 = 0.949` (`P = 0.912`, `R = 0.997`)
-  - **Prewitt (`T = 75`):** `F1 = 0.928` (`P = 0.873`, `R = 0.996`)
-  - **Sobel (`T = 100`):** `F1 = 0.924` (`P = 0.867`, `R = 0.996`)
-- **Parameter Canny & Perbaikan Ambang Otomatis (`canny_persentil`):**
-  - Kombinasi `sigma = 1.0, ambang = 100/200` meraih F1 total tertinggi (`0.988`), sedangkan `sigma = 2.0, ambang = 30/90` (`F1 = 0.981`) dan `sigma = 1.0, ambang = 50/150` (`F1 = 0.984`) menjaga *recall* tepi bercak ringan tetap tinggi (`0.900 - 0.914`).
-  - Ambang otomatis berbasis persentil magnitudo gradien (`canny_persentil`) bekerja optimal pada **`q = 98`** (`F1 = 0.971` di kanal R), sesuai proporsi piksel tepi (~2% luas citra).
-- **Tepi Palsu pada Daun Sehat & Keputusan Pemakaian Tepi:**
-  - Kanal R menghasilkan **`0.0 piksel`** tepi palsu di bagian dalam daun sehat pada seluruh kondisi cahaya, sedangkan kanal Gray menghasilkan **`654.8 - 877.2 piksel`** tepi palsu akibat tulang daun.
-  - Deteksi tepi tidak digunakan untuk mengisi wilayah bercak (segmentasi luas), melainkan digantikan oleh pengambangan intensitas kanal R dan operasi morfologi pada Pertemuan 6.
-
----
-
-## Ringkasan Hasil Pertemuan 6 — Morfologi & Modul Bercak (v0.3-morfologi)
-- **Operasi Morfologi & Penyaringan Komponen:**
-  - Menggunakan ambang awal `bercak_awal` pada **kanal R (`kanal = 2, k = 4.0`)**, diikuti operasi **Opening (`se_open = 5`)** lalu **Closing (`se_close = 5`)** dengan *Structuring Element* berbentuk **elips (`se_bentuk = "elips"`)**.
-  - Penyaringan komponen terhubung (konektivitas 8) berdasarkan ukuran dan bentuk (**`luas_min = 20` px**, **`bulat_min = 0.5`**, dan **`rasio_maks = 1.8`**) menurunkan galat jumlah bercak ke titik terendah (`1.25` pada kelas berat, `0.90` pada kelas ringan, dan `1.20` pada kelas sehat).
-- **Evaluasi Modul `src/bercak.py` pada 60 Citra:**
-  - **Galat absolut rerata (MAE) persen bercak:** `0.575%`
-  - **Korelasi persen prediksi vs acuan:** `0.957`
-  - **Akurasi klasifikasi kelas mutu:** `0.867` (**86.7%** — 52/60 citra tepat; `Bercak Berat` 20/20 tepat, `Bercak Ringan` 16/20 tepat, `Sehat` 16/20 tepat).
-
----
-
-## Cara Memakai `analisis_daun` (`src/bercak.py`)
-```python
-import sys, json
-sys.path.append('src')
-from utils_cv import baca
-from praproses import praproses
-from bercak import analisis_daun
-
-param_pra = json.load(open('hasil/param_praproses.json'))
-param_bercak = json.load(open('hasil/param_bercak.json'))
-
-img = baca('data/sintetis/citra/teh_041.png')
-img_pra = praproses(img, param_pra)
-hasil = analisis_daun(img_pra, param_bercak)
-
-print('Jumlah bercak :', hasil['jumlah_bercak'])
-print('Persen bercak :', hasil['persen_bercak'], '%')
-print('Kelas mutu    :', hasil['kelas'])
-```
+## Daftar Tag Rilis Repository
+| Tag Rilis | Cakupan Pertemuan | Ringkasan Luaran |
+| :--- | :--- | :--- |
+| `v0.1-praproses` | P1–P4 | Akuisisi, pemilihan Kanal R, CLAHE kanal V (`2.0`, `8x8`), penapis Median `5x5`, `src/praproses.py`, `hasil/param_praproses.json` |
+| `v0.2-tepi` | P5 | Deteksi tepi (Sobel, Prewitt, LoG, Canny) pada Kanal R |
+| `v0.3-morfologi` | P6 | Operasi morfologi & analisis komponen terhubung (penghitungan luas dan jumlah bercak) |
+| `v0.4-segmentasi` | P7 | Segmentasi daun & bercak serta penyetelan parameter (`jarak_min`, `se_tutup_daun`) dengan evaluasi IoU |
+| `v0.5-fitur` | P9 | Ekstraksi fitur warna, bentuk, luas bercak, uji stabilitas cahaya, serta detektor titik kunci (ORB vs SIFT) |
+| `v0.6-geometri` | P10 | Pelurusan perspektif nampan dan registrasi homografi (ORB + RANSAC) untuk pemantauan lintas waktu |
+| `v0.7-klasifikasi` | P11 | Klasifikasi mutu daun teh berbasis fitur (SVM RBF, 5-fold CV) & evaluasi matriks kekeliruan |
+| `v0.8-cnn` | P12 | Klasifikasi berbasis CNN (*transfer learning*: pelatihan kepala klasifikasi vs *fine-tuning*) |
 
 ## Struktur Folder Portofolio
-*(Pertemuan 8 adalah UTS sehingga tidak terdapat folder praktikum P8.)*
+```text
+Portofolio_CV_2330511031_NazwaSyafiyaMirzal/
+├── README.md
+├── P1-P4/
+│   ├── Laporan_EvalP1-4_2330511031_NazwaSyafiyaMirzal.pdf
+│   ├── Slide_EvalP1-4_2330511031.pptx
+│   └── Kode_EvalP1-4_2330511031.zip
+├── P5-P6/
+│   ├── Laporan_P5-P6_2330511031_Nazwa_Syafiya_Mirzal.pdf
+│   ├── Slide_P5-P6_2330511031.pptx
+│   └── Kode_P5-P6_2330511031.zip
+└── P7-P12/
+    ├── Kode_P7_2330511031.zip
+    ├── Kode_P9_2330511031.zip
+    ├── Kode_P10_2330511031.zip
+    ├── Kode_P11_2330511031.zip
+    └── Kode_P12_2330511031.zip
+```
 
-| Folder | Topik Praktikum | Tag Versi | Isi Folder |
-| :--- | :--- | :--- | :--- |
-| `P1-P4/` | Pengenalan Citra & Praproses Dasar | `v0.1-praproses` | Laporan, file Python/notebook, slide PPT evaluasi P1–P4 |
-| `P5-P6/` | Deteksi Tepi, Morfologi & Deteksi Bercak | `v0.2-tepi`, `v0.3-morfologi` | Notebook, laporan praproses & deteksi bercak, slide PPT |
-| `P7/` | Segmentasi Citra | `v0.4-segmentasi` | Notebook P7 (`.ipynb`) & `Kode_P07_2330511031.zip` |
-| `P9/` | Ekstraksi Fitur | `v0.5-fitur` | Notebook P9 (`.ipynb`) & `Kode_P09_2330511031.zip` |
-| `P10/` | Transformasi Geometri & Pencocokan | `v0.6-geometri` | Notebook P10 (`.ipynb`) & `Kode_P10_2330511031.zip` |
-| `P11/` | Klasifikasi KNN dan SVM | `v0.7-klasifikasi` | Notebook P11 (`.ipynb`) & `Kode_P11_2330511031.zip` |
-| `P12/` | CNN dan Transfer Learning | `v0.8-cnn` | Notebook P12 (`.ipynb`) & `Kode_P12_2330511031.zip` |
+## Parameter Praproses Final (`v0.1-praproses`)
+Tersimpan di `hasil/param_praproses.json` dengan kanal analisis utama **Kanal R** (indeks BGR `= 2`):
+```json
+{
+  "lebar": 640,
+  "gamma": 1.0,
+  "clahe_clip": 2.0,
+  "clahe_tile": 8,
+  "penapis": "median",
+  "kernel": 5,
+  "sigma": 1.0,
+  "tajam_k": 0.0
+}
+```
 
-## Catatan Kelengkapan
-- Seluruh notebook (P7, P9, P10, P11, P12) telah dijalankan ulang dari awal (*Runtime > Restart session and run all*) menggunakan `NIM = 2330511031` dan `SEED = 1031` tanpa galat, dengan seluruh bagian TUGAS dan Jawaban Analisis terisi.
-- Untuk P1–P6 yang tidak memiliki sel kompresi otomatis `Kode_Pxx_NIM.zip`, seluruh file kode, laporan, dan slide disertakan langsung di dalam masing-masing folder.
+## Cara Menjalankan Ulang (Reprodusibilitas)
+1. Pasang pustaka yang dibutuhkan:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Bangkitkan dataset sintetis (60 citra, 3 kelas, 5 kondisi cahaya) dengan `SEED = 1031`:
+   ```bash
+   python src/buat_dataset_sintetis.py
+   ```
+3. Jalankan seluruh notebook di folder `notebook/` secara berurutan (mulai dari `B1`–`B5`, P5–P6, hingga P7–P12) menggunakan **Restart & Run All** (Google Colab atau Jupyter lokal).
+
+## Ringkasan Hasil Utama (P1–P12, `SEED = 1031`)
+
+### P1–P4 (`v0.1-praproses`) — Akuisisi & Praproses Citra
+- **Kanal Warna Terpilih:** Kanal R unggul di seluruh kondisi cahaya (rerata kontras bercak kelas berat `7,03` dan kelas ringan `6,05`).
+- **Kinerja Praproses Final:** Menaikkan rerata kontras bercak Kanal R sebesar **+43,4%** (`6,54` menjadi `9,38`) pada 40 citra berbercak di kelima kondisi cahaya.
+- **Uji Bercak Palsu (20 Citra Sehat):** Menurunkan simpangan baku intensitas Kanal R sebesar **-22,6%** (`11,05` menjadi `8,55`) dengan `0` bercak palsu.
+- **Standar Akuisisi Lapangan:** Jarak kamera tegak lurus `<= 22 cm` (`228,6 mm`) untuk lebar kerja `640 px` agar bercak `5 mm` tetap `>= 10 piksel`.
+
+### P5 (`v0.2-tepi`) — Deteksi Tepi
+- **Operator Terbaik:** **Canny** pada Kanal R hasil praproses unggul konsisten di seluruh 5 kondisi cahaya dengan rentang F1 `0,975–0,988`.
+- **Konfigurasi Optimal:** Canny `sigma = 1`, ambang `100/200` menghasilkan **F1 Total `0,988`** (Recall Bercak Ringan `0,891`), sementara ambang `50/150` mencapai F1 Total `0,984` dengan Recall Bercak Ringan lebih tinggi (`0,914`).
+
+### P6 (`v0.3-morfologi`) — Morfologi & Komponen Terhubung
+- **Penekanan Galat Komponen:** Elemen struktur persegi `7×7` menekan galat jumlah komponen (`0,15` berat, `0,95` ringan, `0,15` sehat), sedangkan penyaringan `Luas + Kebulatan + Rasio` menghasilkan galat `1,25` (berat), `0,90` (ringan), dan `1,20` (sehat).
+- **Akurasi Kelas Mutu `v0.3`:** Mencapai `0,92` pada kondisi normal dan kontras rendah, serta `0,83` pada kondisi gelap, terang, dan bayangan.
+
+### P7 (`v0.4-segmentasi`) — Segmentasi Daun & Bercak
+- **Penyetelan & Evaluasi:** Penyetelan pada 30 citra ganjil memilih `jarak_min = 5` dan `se_tutup_daun = 21`. Pada 30 citra genap (uji), alur segmentasi meraih **akurasi `1,0000` (100%)**, `IoU_daun = 0,9953`, `IoU_bercak = 0,8233`, `galat_persen = 0,1709`, dan `galat_jumlah = 0,0333`.
+
+### P9 (`v0.5-fitur`) — Ekstraksi Fitur & Titik Kunci
+- **Fitur Paling Diskriminatif & Tahan Cahaya** (`F_kelas >= 1`, `F_kelas / F_kondisi >= 5`): `persen_bercak` (`F_kelas = 18,996`), `rerata_luas_bercak` (`14,647`), `hue02` (`12,880`), `jumlah_bercak` (`11,118`), dan `persen_kuning` (`7,593`).
+- **Detektor Titik Kunci (`teh_041` praproses):** **ORB** jauh lebih cepat (`3,0 ms`, `463` keypoint, `96%` di sekitar bercak) dibandingkan **SIFT** (`51,8 ms`, `250` keypoint, `42%` di sekitar bercak).
+
+### P10 (`v0.6-geometri`) — Transformasi Geometri & Registrasi
+- **Pelurusan Perspektif Nampan:** Akurat pada kondisi `normal` (`IoU 0,993`, galat `1,93 px`), `terang` (`IoU 0,994`, `2,33 px`), `kontras_rendah` (`IoU 0,991`, `2,21 px`), dan `gelap` (`IoU 0,937`), sementara kondisi `bayangan` paling menantang (`IoU 0,347`).
+- **Registrasi Homografi (ORB + RANSAC):** Berhasil mendeteksi `3` dari `3` bercak baru pada pemantauan lintas waktu (`inlier 35/40`, galat `5,90 px`).
+
+### P11 (`v0.7-klasifikasi`) — Klasifikasi Mutu Berbasis Fitur
+- **Model Terbaik:** **SVM RBF** (*grid search* 40 kombinasi × 5-fold CV; `C = 1`, `gamma = 1`, `kernel = 'rbf'`) meraih `F1 makro CV = 0,992` serta **akurasi `0,983`** dan **F1 makro `0,983`** pada uji 60 citra (F1 kelas berat `1,000`, sehat `0,976`, ringan `0,974`).
+
+### P12 (`v0.8-cnn`) — Klasifikasi Berbasis CNN / Transfer Learning
+- **Perbandingan Strategi:** Pelatihan kepala klasifikasi saja (`15 epoch`, `28 detik`) meraih **akurasi validasi terbaik `0,950`** (`F1 makro 0,950`), lebih stabil dibandingkan *fine-tuning* (`5 epoch`, `49 detik`, akurasi validasi `0,917`, `F1 makro 0,918`) pada ukuran dataset terbatas.
